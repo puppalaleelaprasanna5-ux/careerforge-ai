@@ -1,9 +1,18 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { DashboardSidebar } from "@/components/dashboard/sidebar";
 import { TopNav } from "@/components/dashboard/topnav";
 import { Backdrop } from "@/components/backdrop";
+import { getToken } from "@/lib/auth";
 
 export const Route = createFileRoute("/dashboard")({
+  beforeLoad: () => {
+    const token = getToken();
+    if (!token) {
+      throw redirect({
+        to: "/login",
+      });
+    }
+  },
   component: DashboardLayout,
 });
 

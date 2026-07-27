@@ -10,7 +10,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { currentUser } from "@/lib/placeholder-data";
+import { getUser } from "@/lib/auth";
 
 export const Route = createFileRoute("/dashboard/profile")({
   head: () => ({
@@ -25,6 +25,32 @@ export const Route = createFileRoute("/dashboard/profile")({
 });
 
 function Profile() {
+  const activeUser = getUser();
+
+  if (!activeUser) {
+    return (
+      <div className="flex h-[50vh] items-center justify-center">
+        <div className="text-center">
+          <div className="text-lg font-semibold">Please log in</div>
+          <p className="mt-2 text-muted-foreground">You need to be logged in to view your profile.</p>
+        </div>
+      </div>
+    );
+  }
+
+  const name = activeUser.name || "User";
+  const email = activeUser.email || "";
+  const joinedAt = activeUser.createdAt || new Date().toISOString();
+
+  const initials = name
+    ? name
+        .split(" ")
+        .map((n: string) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2)
+    : "AM";
+
   return (
     <div className="space-y-6">
       <div>
@@ -36,19 +62,16 @@ function Profile() {
         <div className="flex flex-wrap items-center gap-6">
           <div className="relative">
             <Avatar className="h-24 w-24 ring-2 ring-primary/40">
-              <AvatarFallback className="bg-primary/20 font-display text-2xl text-primary-glow">AM</AvatarFallback>
+              <AvatarFallback className="bg-primary/20 font-display text-2xl text-primary-glow">{initials}</AvatarFallback>
             </Avatar>
             <button className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105">
               <Camera className="h-4 w-4" />
             </button>
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <div className="font-display text-2xl font-semibold">{currentUser.name}</div>
-              <Badge className="rounded-full bg-primary/15 text-primary-glow">{currentUser.plan}</Badge>
-            </div>
-            <div className="text-sm text-muted-foreground">{currentUser.email}</div>
-            <div className="mt-1 text-xs text-muted-foreground">Joined {new Date(currentUser.joinedAt).toLocaleDateString()}</div>
+            <div className="font-display text-2xl font-semibold">{name}</div>
+            <div className="text-sm text-muted-foreground">{email}</div>
+            <div className="mt-1 text-xs text-muted-foreground">Joined {new Date(joinedAt).toLocaleDateString()}</div>
           </div>
         </div>
       </GlassCard>
@@ -58,23 +81,23 @@ function Profile() {
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label>Full name</Label>
-            <Input defaultValue={currentUser.name} className="rounded-xl" />
+            <Input defaultValue={name} className="rounded-xl" />
           </div>
           <div className="space-y-2">
             <Label>Email</Label>
-            <Input defaultValue={currentUser.email} className="rounded-xl" />
+            <Input defaultValue={email} className="rounded-xl" />
           </div>
           <div className="space-y-2">
             <Label>Job title</Label>
-            <Input placeholder="Senior Product Manager" className="rounded-xl" />
+            <Input placeholder="Your job title" className="rounded-xl" />
           </div>
           <div className="space-y-2">
             <Label>Location</Label>
-            <Input placeholder="Berlin, Germany" className="rounded-xl" />
+            <Input placeholder="Your location" className="rounded-xl" />
           </div>
         </div>
         <div className="mt-6 flex justify-end">
-          <Button className="rounded-full bg-primary hover:bg-primary/90">Save changes</Button>
+          <Button disabled className="rounded-full bg-primary hover:bg-primary/90 opacity-50">Save changes</Button>
         </div>
       </GlassCard>
 
@@ -95,7 +118,7 @@ function Profile() {
           </div>
         </div>
         <div className="mt-6 flex justify-end">
-          <Button variant="secondary" className="rounded-full">Update password</Button>
+          <Button disabled variant="secondary" className="rounded-full opacity-50">Update password</Button>
         </div>
       </GlassCard>
 
@@ -122,7 +145,7 @@ function Profile() {
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction className="bg-destructive hover:bg-destructive/90">Yes, delete</AlertDialogAction>
+                <AlertDialogAction disabled className="bg-destructive hover:bg-destructive/90 opacity-50">Yes, delete</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>

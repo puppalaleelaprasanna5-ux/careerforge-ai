@@ -18,7 +18,10 @@ export const login = async (data: LoginData) => {
 };
 
 export const register = async (data: RegisterData) => {
+  console.log("DEBUG: register() called with data", data);
+  console.log("DEBUG: About to call api.post('/auth/register')");
   const response = await api.post("/auth/register", data);
+  console.log("DEBUG: api.post returned", response);
 
   return response.data;
 };

@@ -50,10 +50,10 @@ function SettingsPage() {
         <TabsContent value="appearance" className="mt-5">
           <GlassCard>
             <Row title="Theme" hint="Dark is optimized for focus. Light coming soon.">
-              <RadioGroup defaultValue="dark" className="flex gap-3">
+              <RadioGroup defaultValue="dark" disabled className="flex gap-3">
                 {["dark", "system", "light"].map((v) => (
-                  <label key={v} className="flex cursor-pointer items-center gap-2 rounded-full border border-border/60 bg-card/40 px-3 py-1.5 text-xs capitalize">
-                    <RadioGroupItem value={v} /> {v}
+                  <label key={v} className="flex cursor-pointer items-center gap-2 rounded-full border border-border/60 bg-card/40 px-3 py-1.5 text-xs capitalize opacity-50">
+                    <RadioGroupItem value={v} disabled /> {v}
                   </label>
                 ))}
               </RadioGroup>
@@ -61,40 +61,40 @@ function SettingsPage() {
             <Row title="Accent color" hint="Applied across gauges, badges and buttons.">
               <div className="flex gap-2">
                 {["#a855f7", "#6366f1", "#22d3ee", "#22c55e", "#f59e0b"].map((c, i) => (
-                  <button key={c} aria-label={c} className={`h-7 w-7 rounded-full ring-2 ${i === 0 ? "ring-primary-glow" : "ring-transparent"}`} style={{ background: c }} />
+                  <button key={c} disabled aria-label={c} className={`h-7 w-7 rounded-full ring-2 ${i === 0 ? "ring-primary-glow" : "ring-transparent"}`} style={{ background: c }} />
                 ))}
               </div>
             </Row>
             <Row title="Reduced motion" hint="Disable non-essential animations.">
-              <Switch />
+              <Switch disabled />
             </Row>
           </GlassCard>
         </TabsContent>
 
         <TabsContent value="notifications" className="mt-5">
           <GlassCard>
-            <Row title="Email — analysis ready"><Switch defaultChecked /></Row>
-            <Row title="Email — weekly summary"><Switch defaultChecked /></Row>
-            <Row title="Email — product updates"><Switch /></Row>
-            <Row title="In-app — score change alerts"><Switch defaultChecked /></Row>
+            <Row title="Email — analysis ready"><Switch defaultChecked disabled /></Row>
+            <Row title="Email — weekly summary"><Switch defaultChecked disabled /></Row>
+            <Row title="Email — product updates"><Switch disabled /></Row>
+            <Row title="In-app — score change alerts"><Switch defaultChecked disabled /></Row>
           </GlassCard>
         </TabsContent>
 
         <TabsContent value="privacy" className="mt-5">
           <GlassCard>
             <Row title="Allow anonymized model improvements" hint="Never shares raw resumes.">
-              <Switch />
+              <Switch disabled />
             </Row>
-            <Row title="Store analysis history" hint="Turn off to auto-delete after 30 days.">
-              <Switch defaultChecked />
+            <Row title="Store analysis history" hint="Control analysis history retention.">
+              <Switch defaultChecked disabled />
             </Row>
             <Row title="Data region">
-              <Select defaultValue="eu">
-                <SelectTrigger className="w-40 rounded-xl bg-card/40"><SelectValue /></SelectTrigger>
+              <Select defaultValue="eu" disabled>
+                <SelectTrigger className="w-40 rounded-xl bg-card/40 opacity-50"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="eu">Europe (Frankfurt)</SelectItem>
-                  <SelectItem value="us">United States (Virginia)</SelectItem>
-                  <SelectItem value="ap">Asia Pacific (Singapore)</SelectItem>
+                  <SelectItem value="eu">Europe</SelectItem>
+                  <SelectItem value="us">United States</SelectItem>
+                  <SelectItem value="ap">Asia Pacific</SelectItem>
                 </SelectContent>
               </Select>
             </Row>
@@ -104,19 +104,16 @@ function SettingsPage() {
         <TabsContent value="account" className="mt-5">
           <GlassCard>
             <Row title="Language">
-              <Select defaultValue="en">
-                <SelectTrigger className="w-40 rounded-xl bg-card/40"><SelectValue /></SelectTrigger>
+              <Select defaultValue="en" disabled>
+                <SelectTrigger className="w-40 rounded-xl bg-card/40 opacity-50"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="en">English</SelectItem>
-                  <SelectItem value="de">Deutsch</SelectItem>
-                  <SelectItem value="fr">Français</SelectItem>
-                  <SelectItem value="es">Español</SelectItem>
                 </SelectContent>
               </Select>
             </Row>
             <Row title="Default resume format">
-              <Select defaultValue="pdf">
-                <SelectTrigger className="w-40 rounded-xl bg-card/40"><SelectValue /></SelectTrigger>
+              <Select defaultValue="pdf" disabled>
+                <SelectTrigger className="w-40 rounded-xl bg-card/40 opacity-50"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="pdf">PDF</SelectItem>
                   <SelectItem value="docx">DOCX</SelectItem>
@@ -124,7 +121,7 @@ function SettingsPage() {
               </Select>
             </Row>
             <Row title="Auto-analyze on upload" hint="Skip the confirmation step.">
-              <Switch defaultChecked />
+              <Switch defaultChecked disabled />
             </Row>
           </GlassCard>
         </TabsContent>

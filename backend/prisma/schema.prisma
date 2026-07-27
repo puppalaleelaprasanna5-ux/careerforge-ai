@@ -14,7 +14,7 @@ model User {
   password  String
   createdAt DateTime   @default(now())
   analyses  Analysis[]
-  resumes   Resume?
+  resumes   Resume[]
 }
 
 model Resume {
@@ -22,7 +22,7 @@ model Resume {
   fileName      String
   extractedText String
   uploadedAt    DateTime   @default(now())
-  userId        String     @unique
+  userId        String
   analyses      Analysis[]
   user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

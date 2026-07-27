@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Sparkles, LogOut } from "lucide-react";
 import { SIDEBAR_NAV, APP_NAME } from "@/constants/nav";
 import { cn } from "@/lib/utils";
+import { logout } from "@/lib/auth";
 
 export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = useRouterState({ select: (r) => r.location.pathname });
@@ -14,7 +15,6 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void }) {
         </span>
         <div className="leading-tight">
           <div className="font-display text-sm font-semibold">{APP_NAME}</div>
-          <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Pro workspace</div>
         </div>
       </Link>
 
@@ -47,19 +47,12 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
 
       <div className="mt-auto">
-        <div className="glass rounded-xl p-4">
-          <div className="text-xs text-muted-foreground">Free tier limit</div>
-          <div className="mt-1 font-display text-lg font-semibold">4 / 5 analyses</div>
-          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-            <div className="h-full w-4/5 rounded-full bg-gradient-to-r from-primary to-primary-glow" />
-          </div>
-          <button className="mt-4 w-full rounded-lg bg-primary/90 py-1.5 text-xs font-medium hover:bg-primary">
-            Upgrade to Pro
-          </button>
-        </div>
         <Link
           to="/login"
-          className="mt-3 flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
+          onClick={() => {
+            logout();
+          }}
+          className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
         >
           <LogOut className="h-4 w-4" /> Sign out
         </Link>

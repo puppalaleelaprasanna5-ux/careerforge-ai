@@ -14,16 +14,19 @@ export function useUpload() {
     setState({ file, progress: 0, status: "idle" });
   }, []);
 
-  const simulateUpload = useCallback(async () => {
-    setState((s) => ({ ...s, status: "uploading", progress: 0 }));
-    for (let p = 10; p <= 100; p += 10) {
-      await new Promise((r) => setTimeout(r, 120));
-      setState((s) => ({ ...s, progress: p }));
-    }
-    setState((s) => ({ ...s, status: "done" }));
+  const setProgress = useCallback((progress: number) => {
+    setState((s) => ({ ...s, progress }));
+  }, []);
+
+  const setStatus = useCallback((status: UploadState["status"]) => {
+    setState((s) => ({ ...s, status }));
+  }, []);
+
+  const setError = useCallback((error: string) => {
+    setState((s) => ({ ...s, status: "error", error }));
   }, []);
 
   const reset = useCallback(() => setState({ file: null, progress: 0, status: "idle" }), []);
 
-  return { ...state, setFile, simulateUpload, reset };
+  return { ...state, setFile, setProgress, setStatus, setError, reset };
 }

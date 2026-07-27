@@ -1,7 +1,27 @@
 import { motion } from "framer-motion";
 import { Quote } from "lucide-react";
 import { GlassCard } from "@/components/glass-card";
-import { testimonialsList } from "@/lib/placeholder-data";
+
+const testimonialsList = [
+  {
+    quote:
+      "CareerForge rewrote how I prep for interviews. The ATS score jumped from 62 to 94 after one pass.",
+    name: "Priya Shah",
+    role: "Senior PM · Stripe",
+  },
+  {
+    quote:
+      "It reads like a staff engineer reviewed my resume. The missing-keywords list alone was worth it.",
+    name: "Daniel Okafor",
+    role: "Staff Engineer · Vercel",
+  },
+  {
+    quote:
+      "Beautiful product. Genuinely felt like an unfair advantage in a tight design market.",
+    name: "Mika Tanaka",
+    role: "Design Lead · Notion",
+  },
+];
 
 export function Testimonials() {
   return (

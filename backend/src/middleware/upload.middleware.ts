@@ -1,6 +1,7 @@
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import ApiError from "../utils/ApiError";
 
 const uploadDir = path.join(process.cwd(), "uploads");
 
@@ -26,7 +27,7 @@ const fileFilter: multer.Options["fileFilter"] = (
   cb
 ) => {
   if (file.mimetype !== "application/pdf") {
-    return cb(new Error("Only PDF files are allowed"));
+    return cb(new ApiError(400, "Only PDF files are supported."));
   }
 
   cb(null, true);

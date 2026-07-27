@@ -15,22 +15,6 @@ export const uploadResume = async (
   // Extract text from uploaded PDF
   const extractedText = await extractPdf(file.path);
 
-  // Check if the user already has a resume
-  const existingResume = await prisma.resume.findUnique({
-    where: {
-      userId,
-    },
-  });
-
-  // Remove previous resume (one active resume per user)
-  if (existingResume) {
-    await prisma.resume.delete({
-      where: {
-        userId,
-      },
-    });
-  }
-
   // Save the new resume
   const resume = await prisma.resume.create({
     data: {

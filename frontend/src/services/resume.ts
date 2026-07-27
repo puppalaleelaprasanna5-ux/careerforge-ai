@@ -1,20 +1,62 @@
-// Placeholder service layer — wire to real Express + Prisma backend later.
+import api from "./api";
 import type { Analysis, Resume } from "@/types";
-import { analyses, resumes } from "@/lib/placeholder-data";
+
+export interface DashboardData {
+  totalResumes: number;
+  totalAnalyses: number;
+  averageATS: number;
+  latestAnalysis: any;
+}
+
+export async function getDashboardData(userId: string): Promise<DashboardData> {
+  const response = await api.get("/dashboard", {
+    params: { userId },
+  });
+  return response.data.data;
+}
+
+export async function getHistory(userId: string): Promise<any[]> {
+  const response = await api.get("/history", {
+    params: { userId },
+  });
+  return response.data.data;
+}
+
+export async function getAnalysis(id: string): Promise<any> {
+  const response = await api.get(`/analysis-details/${id}`);
+  return response.data.data;
+}
+
+export async function uploadResume(userId: string, file: File): Promise<any> {
+  const formData = new FormData();
+  formData.append("resume", file);
+  formData.append("userId", userId);
+
+  const response = await api.post("/resume/upload", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+  return response.data.data;
+}
+
+export async function analyzeResume(
+  resumeId: string,
+  userId: string,
+  jobDescription: string
+): Promise<any> {
+  const response = await api.post("/analysis/analyze", {
+    resumeId,
+    userId,
+    jobDescription,
+  });
+  return response.data.data;
+}
 
 export async function listResumes(): Promise<Resume[]> {
-  return resumes;
+  return [];
 }
 
 export async function listAnalyses(): Promise<Analysis[]> {
-  return analyses;
-}
-
-export async function getAnalysis(id: string): Promise<Analysis | undefined> {
-  return analyses.find((a) => a.id === id);
-}
-
-export async function uploadResume(_file: File, _jd: string): Promise<{ analysisId: string }> {
-  // TODO: replace with real API call.
-  return { analysisId: analyses[0].id };
+  return [];
 }

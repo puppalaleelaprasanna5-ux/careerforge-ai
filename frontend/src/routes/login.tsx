@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { Github, Mail } from "lucide-react";
 import { AuthShell } from "@/components/auth-shell";
@@ -10,8 +10,17 @@ import { Separator } from "@/components/ui/separator";
 import { login } from "@/services/auth";
 import { toast } from "sonner";
 import { saveAuth } from "@/lib/auth";
+import { getToken } from "@/lib/auth";
 
 export const Route = createFileRoute("/login")({
+  beforeLoad: () => {
+    const token = getToken();
+    if (token) {
+      throw redirect({
+        to: "/dashboard",
+      });
+    }
+  },
   head: () => ({
     meta: [
       { title: "Sign in — CareerForge AI" },

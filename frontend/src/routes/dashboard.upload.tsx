@@ -21,9 +21,13 @@ export const Route = createFileRoute("/dashboard/upload")({
   component: UploadPage,
 });
 
+import { uploadResume, analyzeResume } from "@/services/resume";
+import { getUser } from "@/lib/auth";
+import { toast } from "sonner";
+
 function UploadPage() {
   const nav = useNavigate();
-  const { file, progress, status, setFile, simulateUpload } = useUpload();
+  const { file, progress, status, setFile, setProgress, setStatus, setError, reset } = useUpload();
   const [jd, setJd] = useState("");
   const [drag, setDrag] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -36,15 +40,45 @@ function UploadPage() {
   };
 
   const analyze = async () => {
-    await simulateUpload();
-    setTimeout(() => nav({ to: "/dashboard/result" }), 500);
+    if (!file) {
+      toast.error("Please drop or browse a PDF resume first.");
+      return;
+    }
+    if (!jd.trim()) {
+      toast.error("Please paste a job description.");
+      return;
+    }
+    const user = getUser();
+    if (!user || !user.id) {
+      toast.error("User session not found. Please log in.");
+      return;
+    }
+
+    try {
+      setStatus("uploading");
+      setProgress(20);
+      
+      const resume = await uploadResume(user.id, file);
+      setProgress(50);
+      
+      const analysis = await analyzeResume(resume.id, user.id, jd);
+      setProgress(100);
+      setStatus("done");
+      
+      toast.success("Resume analyzed successfully!");
+      nav({ to: "/dashboard/analysis/$id", params: { id: analysis.id } });
+    } catch (error: any) {
+      setStatus("error");
+      setError(error.response?.data?.message || "Failed to analyze resume. Please try again.");
+      toast.error(error.response?.data?.message || "Failed to analyze resume. Please try again.");
+    }
   };
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-3xl font-semibold tracking-tight">Upload resume</h1>
-        <p className="mt-1 text-muted-foreground">PDF or DOCX up to 10MB. Paste the job description for best results.</p>
+        <p className="mt-1 text-muted-foreground">PDF or DOCX. Paste the job description for best results.</p>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-5">
@@ -107,7 +141,7 @@ function UploadPage() {
           <Textarea
             value={jd}
             onChange={(e) => setJd(e.target.value)}
-            placeholder="Paste the JD you're applying to — we'll match keywords, seniority signals, and required skills."
+            placeholder="Paste the job description you're applying to."
             rows={12}
             className="mt-2 resize-none rounded-xl bg-card/40"
           />

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Search, ArrowUpDown, ChevronRight, FileText } from "lucide-react";
+import { Search, ArrowUpDown, ChevronRight, FileText, Loader2 } from "lucide-react";
 import { GlassCard } from "@/components/glass-card";
 import { Input } from "@/components/ui/input";
 import {
@@ -9,7 +9,10 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { analyses } from "@/lib/placeholder-data";
+import { useQuery } from "@tanstack/react-query";
+import { getUser } from "@/lib/auth";
+import { getHistory } from "@/services/resume";
+import { getJobTitleAndCompany } from "@/lib/utils";
 
 export const Route = createFileRoute("/dashboard/history")({
   head: () => ({
@@ -30,12 +33,48 @@ function scoreTone(v: number) {
 }
 
 function History() {
+  const user = getUser();
+  const userId = user?.id;
+
+  if (!user || !userId) {
+    return (
+      <div className="flex h-[50vh] items-center justify-center">
+        <div className="text-center">
+          <div className="text-lg font-semibold">Please log in</div>
+          <p className="mt-2 text-muted-foreground">You need to be logged in to view history.</p>
+        </div>
+      </div>
+    );
+  }
+
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("all");
   const [sort, setSort] = useState("recent");
 
+  const { data: historyData, isLoading } = useQuery({
+    queryKey: ["history", userId],
+    queryFn: () => getHistory(userId!),
+    enabled: !!userId,
+  });
+
+  const mappedList = useMemo(() => {
+    const list = historyData || [];
+    return list.map((a: any) => {
+      const { jobTitle, company } = getJobTitleAndCompany(a.jobDescription);
+      return {
+        id: a.id,
+        resumeName: a.resume?.fileName || "Resume.pdf",
+        jobTitle,
+        company,
+        atsScore: a.atsScore,
+        matchPercent: a.matchPercentage ?? 0,
+        createdAt: a.createdAt,
+      };
+    });
+  }, [historyData]);
+
   const rows = useMemo(() => {
-    let r = [...analyses];
+    let r = [...mappedList];
     if (q) r = r.filter((a) => (a.jobTitle + a.company + a.resumeName).toLowerCase().includes(q.toLowerCase()));
     if (filter === "top") r = r.filter((a) => a.atsScore >= 85);
     if (filter === "needs") r = r.filter((a) => a.atsScore < 85);
@@ -43,7 +82,15 @@ function History() {
     if (sort === "score") r.sort((a, b) => b.atsScore - a.atsScore);
     if (sort === "match") r.sort((a, b) => b.matchPercent - a.matchPercent);
     return r;
-  }, [q, filter, sort]);
+  }, [mappedList, q, filter, sort]);
+
+  if (isLoading) {
+    return (
+      <div className="flex h-[50vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary-glow" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
