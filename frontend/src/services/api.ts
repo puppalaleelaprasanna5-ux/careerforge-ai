@@ -2,7 +2,7 @@ import axios from "axios";
 import { getToken } from "@/lib/auth";
 
 const api = axios.create({
-  baseURL: "https://careerforge-ai-backend-lhfd.onrender.com/api",
+  baseURL: `${import.meta.env.VITE_API_URL}/api`,
   headers: {
     "Content-Type": "application/json",
   },
