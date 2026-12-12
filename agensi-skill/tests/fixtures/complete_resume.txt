@@ -1,0 +1,24 @@
+Avery Stone
+Email: avery.stone@example.com
+Phone: +1 (555) 010-0123
+LinkedIn: https://www.linkedin.com/in/avery-stone-example
+Portfolio: https://avery-stone.example.com
+PROFESSIONAL SUMMARY
+Product analyst with experience building dashboards and automating monthly reports.
+SKILLS
+Python, SQL, Tableau
+EDUCATION
+B.S. in Statistics, Northstar University, 2020
+WORK EXPERIENCE
+Data Analyst, Example Analytics, 2021-2024
+- Built sales dashboards for regional teams.
+- Reduced monthly report preparation time by 30%.
+Senior Analyst, Northstar Metrics, 2024-Present
+- Led quarterly reporting.
+PROJECTS
+Sales Trend Dashboard - Created an interactive Tableau dashboard for quarterly sales trends.
+Technologies: Tableau, SQL
+CERTIFICATIONS
+Google Data Analytics Professional Certificate | Google | Issued 2022
+ACHIEVEMENTS
+Reduced monthly report preparation time by 30%.
