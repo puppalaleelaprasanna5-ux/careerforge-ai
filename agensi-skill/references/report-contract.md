@@ -1,82 +1,66 @@
-# CareerForge AI report contract
+# Career report contract overview
 
-This is the planned logical output contract. Phase 2 defines the shape only; it does not yet generate or validate reports programmatically.
+> **Authoritative specification:** The versioned
+> [`career-recommendations-contract.md`](career-recommendations-contract.md)
+> defines the exact Phase 5.3 request, validation rules, report envelope,
+> field names, types, allowed values, null/empty behavior, and refusal
+> conditions. Use that contract for implementation and validation. This file
+> is a non-normative overview and does not define an alternative output
+> schema.
 
-## Report sections
+## Purpose
 
-### 1. Report metadata
-- `report_title`
-- `generated_at` (when available)
-- `analysis_status`
-- `limitations`
-- `input_sources` — the actual inputs used for the analysis
+Phase 5.3 assembles a structured career report from validated resume data,
+optional job-analysis and matching results, an optional Phase 4 scoring
+result, and caller-supplied recommendation proposals. The report builder
+validates structure, cross-phase consistency, and evidence references. It
+does not generate recommendations or verify semantic truth.
 
-### 2. Candidate profile
-- `summary`
-- `skills` — each skill should include its evidence source and whether it is explicit or inferred
-- `education`
-- `experience`
-- `projects`
-- `certifications`
+## Report contents
 
-Only include fields supported by the resume or user clarification. Unknown values should remain unknown rather than being fabricated.
+The Phase 5.3 report contains the contract-defined fields for:
 
-### 3. Target role
-- `role_title`
-- `job_description_source` (user-provided or URL, if applicable)
-- `requirements`
-  - `required`
-  - `preferred`
-  - `responsibilities`
+- candidate profile summary and target role summary;
+- matching status, criterion findings, and skill/keyword gap findings;
+- ATS compatibility result and scoring limitations when applicable;
+- factual resume corrections, optional wording improvements, and learning
+  recommendations;
+- upstream limitations and unresolved items, unresolved questions, and
+  actionable next steps.
 
-### 4. ATS compatibility estimate
-- `score` — numeric estimate when scoring is implemented and inputs pass validation
-- `maximum_score`
-- `rubric_version`
-- `category_breakdown` — category, weight, points_awarded, evidence, and explanation
-- `unknowns`
-- `limitations`
+The machine-readable envelope and report field names are specified only by
+the authoritative Phase 5.3 contract. Do not create a second schema from this
+overview or treat an older outline as a current interface.
 
-Do not emit a score when required inputs are insufficient. The score is a transparent compatibility estimate, not an employer ATS result or hiring probability.
+## Status and score handling
 
-### 5. Match analysis
-- `matched_requirements`
-- `partially_matched_requirements`
-- `missing_requirements`
-- `evidence`
-- `uncertainties`
+The builder preserves valid upstream matching and scoring outcomes. A report
+may be complete for a fully processed resume-only request. A requested job
+assessment or applicable score that is missing, refused, invalid, or awaiting
+clarification can make the report partial under the detailed contract.
+Matching status and ATS scoring status are distinct: a valid `matched`
+result remains `matched` even when Phase 4 refuses scoring or returns a valid
+`invalid_input` result.
 
-### 6. Skill gaps and improvements
-- `skill_gaps`
-- `priority`
-- `recommended_learning_or_project_actions`
-- `resume_improvements`
+Never report a numeric score for a Phase 4 `not_run`, `refused`, or
+`invalid_input` result. Do not infer a score from matching ratings or
+recommendation proposals.
 
-Resume rewrites must preserve the user's actual experience and claims.
+## Evidence and judgment
 
-### 7. Job opportunities
-Include only when live discovery was actually performed:
-- `title`
-- `employer`
-- `location`
-- `employment_type` (if provided)
-- `salary` (if provided)
-- `source_url`
-- `retrieved_at` (if provided)
-- `match_explanation`
-- `verification_status`
+Evidence references must resolve to validated resume facts, matching
+criteria, or exact excerpts from the original job description, as required by
+the phase contracts. Preserve source text and provenance; do not invent facts
+or silently resolve conflicts.
 
-Never fabricate missing listing fields.
+Resume-to-job match judgments, gap classification, and recommendation
+proposals are supplied by the caller/agent. Structural validation can verify
+references and consistency but cannot prove semantic equivalence, factual
+truth, or that suggested wording preserves the candidate's meaning.
 
-### 8. Next steps
-- prioritized actions;
-- questions that would materially improve accuracy;
-- relevant limitations or unavailable data.
+## Scope boundary
 
-## General output rules
-
-- Use plain, understandable language.
-- Show the basis for scores and recommendations.
-- Separate resume facts, user clarifications, tool results, and model interpretation.
-- Preserve source links for external job information.
-- Do not imply that an unimplemented feature has executed.
+This report covers the supplied resume and, optionally, the supplied job
+description. Live job discovery, external listings, employer contact,
+application submission, and Agensi job-search integration are not implemented
+and are not report inputs.
